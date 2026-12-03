@@ -57,9 +57,9 @@ public class Z_LightCtrl : MonoBehaviour
     private int ambientAnimationTimer = 0;
 
     // **************** ping pong mode
-    private static int pingPongAnimationSequenceLength = 16;
-    private int[] pingPongAnimationSequence = new int[pingPongAnimationSequenceLength];
-    private int pingpongCurrentIndex = 0;
+    //private static int pingPongAnimationSequenceLength = 16;
+    //private int[] pingPongAnimationSequence = new int[pingPongAnimationSequenceLength];
+    //private int pingpongCurrentIndex = 0;
     
     
 
@@ -233,245 +233,6 @@ public class Z_LightCtrl : MonoBehaviour
         treeGlobeCtrl.startSparkleWave();
     }
     
-    #region ambientMode
-    public void resumeAmbientAnimation()
-    {
-        //waitAndResumeAmbientTimer = 0;
-        //waitAndResumeAmbient = true;
-        ambientAnimationIsActive = true;
-        //ambientAnimationTimer = 0;
-    }
-
-    public void launchAmbientAnimationFromTheStart()
-    {
-        waitAndResumeAmbient = false;
-
-        ambientAnimationTimer = 0;
-        ambientAnimationIsActive = true;
-    }
-
-    public void stopAmbientAnimation()
-    {
-        waitAndResumeAmbient = false;
-        ambientAnimationIsActive = false;
-        /*
-        for (int i = 0; i < actualNumberOfLights; ++i)
-        {
-            z3SingleLightCtrl[i].animateHighlightValueTo(lowValue, typicalAnimationTime);
-        }*/
-    }
-
-    private void checkAmbientMode()
-    {
-        int i, j, k;
-
-        
-        
-        int turnOnTime = 80;
-        int turnOffTime = 60;
-        if (globalFPS == 60)
-        {
-            turnOnTime = 160;
-            turnOffTime = 120;
-        }
-        
-        float normalizedTime = 0f;
-        
-        float newSweepOnPosn = 0f;
-        float sweepMidPosn = 0f;
-        float newSweepOffPosn = 0f;
-
-        //int slowdownMultiplier = 2;
-        int sweep01StartTime = 30;
-        int sweep01EndTime = sweep01StartTime + config.ambientModeTiming.sweepTime;
-        
-        int sweep02StartTime = sweep01EndTime + 90;
-        int sweep02EndTime = sweep02StartTime + config.ambientModeTiming.sweepTime;
-        if (globalFPS == 60)
-        {
-            sweep01StartTime = 60;
-            sweep01EndTime = sweep01StartTime + config.ambientModeTiming.sweepTime;
-        
-            sweep02StartTime = sweep01EndTime + 180;
-            sweep02EndTime = sweep02StartTime + config.ambientModeTiming.sweepTime;
-        }
-
-        float leftSideOfSweep = minXPosn - 3f;
-        float rightSideOfSweep = maxXPosn + 3f;
-        float widthOfSweep = (maxXPosn - minXPosn) * 0.2f;
-
-
-        
-        
-        int pingPongStartTime = sweep02EndTime + 60;
-        if (globalFPS == 60)
-        {
-            pingPongStartTime = sweep02EndTime + 120;
-        }
-
-        int pingPongHoldOnTime = config.ambientModeTiming.pingPongHoldOnTime; // each message is up for this ammount of time;
-        int pingPongAdvanceTime = config.ambientModeTiming.pingPongAdvanceTime; // how quickly to move to next message
-        int pingPongEndTime = pingPongStartTime + (pingPongAdvanceTime * pingPongAnimationSequenceLength + 1);
-        int pingPongDMXChannel01 = 0;
-        int pingPongDMXChannel02 = 0;
-
-        int looptime = pingPongEndTime + pingPongHoldOnTime;
-
-        float deltaTestValueLow = lowValue + (highValue - lowValue)*0.5f;
-        float deltaTestValueHigh = highValue - (highValue - lowValue)*0.5f;
-
-        if ((ambientAnimationTimer >= sweep01StartTime) && (ambientAnimationTimer < sweep01EndTime)) // first 350 = sweep left -> right
-        {
-            normalizedTime = (((float)ambientAnimationTimer - (float)sweep01StartTime) / ((float)sweep01EndTime - (float)sweep01StartTime));
-            
-            sweepMidPosn = leftSideOfSweep + ((rightSideOfSweep - leftSideOfSweep) * normalizedTime);
-            
-            newSweepOnPosn = sweepMidPosn + (widthOfSweep / 2f);
-            newSweepOffPosn = sweepMidPosn - (widthOfSweep / 2f);
-
-            /*
-            for (i = 0; i < actualNumberOfLights; ++i)
-            {
-                if ((z3SingleLightCtrl[i].screenPosition.x < newSweepOnPosn) && (z3SingleLightCtrl[i].screenPosition.x > newSweepOffPosn)) // is light betwixt on and off
-                {
-                    if (!z3SingleLightCtrl[i].sweepingOn) // to avoid setting/animating value multiple times
-                    {
-                        z3SingleLightCtrl[i].sweepingOff = false;
-                        z3SingleLightCtrl[i].sweepingOn = true;
-                        z3SingleLightCtrl[i].animateHighlightValueTo(highValue, turnOnTime);
-                    }
-                }
-                else
-                {
-                    if (!z3SingleLightCtrl[i].sweepingOff) // to avoid setting/animating value multiple times
-                    {
-                        z3SingleLightCtrl[i].sweepingOff = true;
-                        z3SingleLightCtrl[i].sweepingOn = false;
-                        z3SingleLightCtrl[i].animateHighlightValueTo(lowValue, turnOffTime);
-                    }
-                }
-            }*/
-        }
-        else if (ambientAnimationTimer >= sweep02StartTime && ambientAnimationTimer < sweep02EndTime) // next 350 = sweep right -> left
-        {
-            normalizedTime = (((float)ambientAnimationTimer - (float)sweep02StartTime) / ((float)sweep02EndTime - (float)sweep02StartTime));
-            
-            sweepMidPosn = rightSideOfSweep  - ((rightSideOfSweep - leftSideOfSweep) * normalizedTime);
-
-            
-            newSweepOnPosn = sweepMidPosn - (widthOfSweep / 2f);
-            newSweepOffPosn = sweepMidPosn + (widthOfSweep / 2f);
-            /*
-            for (i = 0; i < actualNumberOfLights; ++i)
-            {
-                if ((z3SingleLightCtrl[i].screenPosition.x < newSweepOffPosn) && (z3SingleLightCtrl[i].screenPosition.x > newSweepOnPosn)) // is light betwixt on and off
-                {
-                    if (!z3SingleLightCtrl[i].sweepingOn) // to avoid setting/animating value multiple times
-                    {
-                        z3SingleLightCtrl[i].sweepingOff = false;
-                        z3SingleLightCtrl[i].sweepingOn = true;
-                        z3SingleLightCtrl[i].animateHighlightValueTo(highValue, turnOnTime);
-                    }
-                }
-                else
-                {
-                    if (!z3SingleLightCtrl[i].sweepingOff) // to avoid setting/animating value multiple times
-                    {
-                        z3SingleLightCtrl[i].sweepingOff = true;
-                        z3SingleLightCtrl[i].sweepingOn = false;
-                        z3SingleLightCtrl[i].animateHighlightValueTo(lowValue, turnOffTime);
-                    }
-                    
-                }
-            }*/
-        }
-        else if (ambientAnimationTimer == pingPongStartTime)
-        {
-            pingpongCurrentIndex = 0;
-        }
-        else if (ambientAnimationTimer > pingPongStartTime && ambientAnimationTimer < pingPongEndTime) // we are in ping pong mode
-        {
-            if (ambientAnimationTimer == pingPongStartTime + (pingPongAdvanceTime * pingpongCurrentIndex+1))
-            {
-                pingpongCurrentIndex += 1; // advance to next message 
-                if (pingpongCurrentIndex >= pingPongAnimationSequenceLength)
-                {
-                    pingpongCurrentIndex = 0;
-                }
-                pingPongDMXChannel01 = pingPongAnimationSequence[pingpongCurrentIndex];
-                
-                // find the corresponding light to this DMX channel
-                /*
-                for (j = 0; j < actualNumberOfLights; ++j)
-                {
-                    if (z3SingleLightCtrl[j].DMXStartChannel == pingPongDMXChannel01) // found matching light
-                    {
-                        pingPongDMXChannel02 = z3SingleLightCtrl[j].partnerLightChannel01;
-                        if (pingPongDMXChannel02 != 0) // if there is a partner light
-                        {
-                            for (k = 0; k < actualNumberOfLights; ++k) // find matching partner light
-                            {
-                                if (z3SingleLightCtrl[k].DMXStartChannel == pingPongDMXChannel02) // found matching partner light
-                                {
-                                    z3SingleLightCtrl[k].animateHighlightValueAndHoldFor(highValue, turnOnTime, pingPongHoldOnTime);
-                                }
-                            }
-                        }
-                        z3SingleLightCtrl[j].animateHighlightValueAndHoldFor(highValue, turnOnTime, pingPongHoldOnTime);
-                    }
-                }*/
-                
-                
-            }
-            
-        }
-        else if (ambientAnimationTimer > looptime)
-        {
-            ambientAnimationTimer = 0;
-        }
-        else // we are in the pauses between times
-        {
-            //for (i = 0; i < actualNumberOfLights; ++i)
-            //{
-                //z3SingleLightCtrl[i].animateHighlightValueTo(lowValue, turnOffTime);
-            //}
-        }
-
-        /*
-        int nextRegionToActivate = (int)Math.Floor(ambientAnimationTimer / 100f);
-
-        int nextRegionToDeactivate = (int)Math.Floor((ambientAnimationTimer -keepRegionActiveFor) / 100f);
-
-        if (nextRegionToActivate > 0)
-        {
-            if (nextRegionToDeactivate < actualNumberOfRegions)
-            {
-                if (!regionIsActivated[nextRegionToActivate])
-                {
-                    regionIsActivated[nextRegionToActivate] = true;
-                    activateLightsInvicinityOf(nextRegionToActivate);
-                }
-            }
-        }
-
-        if (nextRegionToDeactivate > 0)
-        {
-            if (nextRegionToDeactivate < actualNumberOfRegions)
-            {
-                if (regionIsActivated[nextRegionToDeactivate])
-                {
-                    regionIsActivated[nextRegionToDeactivate] = false;
-                    deactivateLightsInvicinityOf(nextRegionToDeactivate);
-                }
-            }
-            else
-            {
-                ambientAnimationTimer = 0; // reset and start again
-            }
-        }*/
-    }
-    #endregion ambientMode
-
     public void turnOffAllLights()
     {
         fadeOutAllLights();
@@ -481,6 +242,12 @@ public class Z_LightCtrl : MonoBehaviour
     public void turnOnAllLights()
     {
         fadeInAllLights();
+    }
+    
+    public void adjustFarSensingStatus(bool doActivateLeft, bool doActivateRight)
+    {
+        treeGlobeCtrl.adjustFarSensingStatus(doActivateLeft, doActivateRight);
+        
     }
 
     public void toggleAllLightboxesOrLightsOn()

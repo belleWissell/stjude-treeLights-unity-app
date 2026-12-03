@@ -113,8 +113,8 @@ namespace AnimationEngine
             int i;
             int animLength = 5;
             
-            float from = 10f;
-            float to = 5.0f;
+            float from = -10f;
+            float to = -5.0f;
             float end = 0.0f;
 
 
@@ -149,8 +149,8 @@ namespace AnimationEngine
             value = from;
             targetValue = to;
             SetNewValue(end, animLength);
-
         }
+        
         public void SetPosnOffsets(float whichX, float whichY, float whichZ)
         {
             basePosition[0] = whichX;

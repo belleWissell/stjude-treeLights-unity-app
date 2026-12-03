@@ -19,9 +19,10 @@ public class TreeGlobeCtrl : MonoBehaviour
     public int actualNumberOfGlobeStrings2 = 0;
     public GameObject[] tree2GlobeStrings= new GameObject[maxNumberOfGlobeStringsPerTree];
     
-    [Header("Relays:")]
+    [Header("Relays and Spot Lights:")]
 
     public GameObject relayGlobeString;
+    public GameObject spotlightGlobeString;
     
     
     private static int maxNumberOfGlobeLights = 250;
@@ -48,6 +49,12 @@ public class TreeGlobeCtrl : MonoBehaviour
     private float sparkleRadius;
     private bool sparkleWaveIsActive = false;
     public float sparkleWaveSpeed = 0.1f;
+    
+    
+    // Spot Lights
+    private float spotLightIntensityAmbient = 0.75f;
+    private float spotLightIntensityActive = 1.0f;
+    
     private void Awake()
     {
         appControl = AAMVC.Unity.ApplicationControl.Instance;
@@ -77,6 +84,9 @@ public class TreeGlobeCtrl : MonoBehaviour
         }
     }
 
+    //private Vector3 spotLightIntensityAmbient = new Vector3(0.7f, 0.7f, 0);
+    //private Vector3 spotLightIntensityActive = new Vector3(0.95f, 0.95f, 0);
+    
     public void fadeOutAllLights()
     {
         Vector3 lightOff = new Vector3(0, 0, 0);
@@ -85,12 +95,22 @@ public class TreeGlobeCtrl : MonoBehaviour
         
         for (int i = 0; i < actualNumberOfGlobeLights; ++i)
         {
-            if (i==actualNumberOfGlobeLights-1)
+            if (i == actualNumberOfGlobeLights - 1) // these are the spot lights - default is ambient
+            {
+                lightCtrl[i].animatColorValueTo(new Vector3(spotLightIntensityAmbient, spotLightIntensityAmbient, 0.0f), 10);
+                lightCtrl[i].adjustGlobeDefaultColorTo(new Vector3(spotLightIntensityAmbient, spotLightIntensityAmbient, 0.0f)); // in case some are still sparkling
+            }
+            else if ((i == actualNumberOfGlobeLights - 2) || (i == actualNumberOfGlobeLights - 3)|| (i == actualNumberOfGlobeLights - 4)) // these are the relays - must always be ON
+            {
                 lightCtrl[i].animatColorValueTo(lightOn, 10);
+                lightCtrl[i].adjustGlobeDefaultColorTo(lightOn); // in case some are still sparkling
+            }
             else
+            {
                 lightCtrl[i].animatColorValueTo(lightOff, 10);
-            
-            lightCtrl[i].adjustGlobeDefaultColorTo(lightOff); // in case some are still sparkling
+                lightCtrl[i].adjustGlobeDefaultColorTo(lightOff); // in case some are still sparkling
+            }
+
         }
     }
 
@@ -100,9 +120,13 @@ public class TreeGlobeCtrl : MonoBehaviour
 
         for (int i = 0; i < actualNumberOfGlobeLights; ++i)
         {
-            lightCtrl[i].animatColorValueTo(lightOn, 10);
+            if (i == actualNumberOfGlobeLights - 1) // these are the spot lights - default is ambient
+            {
+                lightCtrl[i].animatColorValueTo(new Vector3(spotLightIntensityAmbient, spotLightIntensityAmbient, 0.0f), 10);
+            }
+            else
+                lightCtrl[i].animatColorValueTo(lightOn, 10);
         }
-
     }
 
     public void updateColorsTo(int whichTreeIndex, Color whichColor0)
@@ -148,7 +172,7 @@ public class TreeGlobeCtrl : MonoBehaviour
             // select n random lights and instruct them to sparkle
             for (i = 0; i < numberOfAmbientSparklesPerPass; ++i)
             {
-                pickRandomLight = UnityEngine.Random.Range(0, actualNumberOfGlobeLights-1);
+                pickRandomLight = UnityEngine.Random.Range(0, actualNumberOfGlobeLights-2); // subtract 2 for relays and spot lights
                 lightCtrl[pickRandomLight].startAmbientGlobeSparkle(sparkleRampUp, sparkleHold);
             }
         }
@@ -163,6 +187,7 @@ public class TreeGlobeCtrl : MonoBehaviour
            
         }
     }
+    
     private void updateSparkleWave()
     {
         sparkleRadius += sparkleWaveSpeed;
@@ -213,6 +238,23 @@ public class TreeGlobeCtrl : MonoBehaviour
                 //appControl.updateIndividualArtNetValue(lightCtrl[i].DMXUniverse, lightCtrl[i].DMXStartChannel + 4, newValue);
             }
         }
+    }
+
+    public void adjustFarSensingStatus(bool whichStatusLeft, bool whichStatusRight)
+    {
+        Vector3 spotLightBrightness = new Vector3(spotLightIntensityAmbient, spotLightIntensityAmbient, 0f);
+        if (whichStatusLeft)
+        {
+            spotLightBrightness.x = spotLightIntensityActive;
+        }
+
+        if (whichStatusRight)
+        {
+            spotLightBrightness.y = spotLightIntensityActive;
+        }
+        
+        lightCtrl[actualNumberOfGlobeLights-1].animatColorValueTo(spotLightBrightness, 90);
+        
     }
     
     #region initialize
@@ -366,6 +408,41 @@ public class TreeGlobeCtrl : MonoBehaviour
             {
                 lightCtrl[runningLightControllerCounter].treeId = 3;
                 lights[runningLightControllerCounter].name = "T3_gb_lt_" + j;
+                lightCtrl[runningLightControllerCounter].DMXUniverse = whichDMXUniverse;
+                lightCtrl[runningLightControllerCounter].screenPosition = lights[runningLightControllerCounter].transform.position;
+                rangeFromWallTarget = Vector3.Distance(lights[runningLightControllerCounter].transform.position, globeWaveCenterPoint.transform.position);
+                lightCtrl[runningLightControllerCounter].globeRangeFromWall = rangeFromWallTarget;
+                lightCtrl[runningLightControllerCounter].DMXStartChannel = runningDMXChannelCounter;
+
+                runningLightControllerCounter += 1;
+                runningDMXChannelCounter += numberOfDMXChannelsPerLight;
+            }
+        }
+        
+        
+        List<GameObject> genericSpotLightPart = new List<GameObject>();
+        Transform parent_LightString4 = spotlightGlobeString.transform;
+        TreePartOrg spotlightPartOrg = spotlightGlobeString.GetComponent<TreePartOrg>();
+
+        foreach (Transform child_t in parent_LightString4)
+        {
+            if (child_t != null)
+                genericSpotLightPart.Add(child_t.gameObject);
+        }
+
+        numberOfGlobeLightsInLightString = genericSpotLightPart.Count;
+        actualNumberOfGlobeLights += numberOfGlobeLightsInLightString;
+        runningDMXChannelCounter = spotlightPartOrg.treePartDMXStartChannel - 1;
+        whichDMXUniverse = spotlightPartOrg.treePartUniverse - 1;
+
+        for (j = 0; j < numberOfGlobeLightsInLightString; ++j)
+        {
+            lights[runningLightControllerCounter] = genericSpotLightPart[j];
+            lightCtrl[runningLightControllerCounter] = lights[runningLightControllerCounter].GetComponent<Z_InidivdualLightCtrl>();
+            if (lightCtrl[runningLightControllerCounter].isGlobe)
+            {
+                lightCtrl[runningLightControllerCounter].treeId = 4;
+                lights[runningLightControllerCounter].name = "T4_gb_lt_" + j;
                 lightCtrl[runningLightControllerCounter].DMXUniverse = whichDMXUniverse;
                 lightCtrl[runningLightControllerCounter].screenPosition = lights[runningLightControllerCounter].transform.position;
                 rangeFromWallTarget = Vector3.Distance(lights[runningLightControllerCounter].transform.position, globeWaveCenterPoint.transform.position);

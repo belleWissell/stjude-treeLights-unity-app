@@ -1,35 +1,11 @@
 {
   "debugMode": true,
-  "showFullScreen": false,
   "showMouse": true,
-  "lightControlSettings": {
-    "lightTransmitIpAddress": "UNUSED",
-    "lightTransmitPort": 8000,
-    "lightTransmitStartAddress": 300,
-    "numberOfChannelsPerLight": 4,
-    "doConnectToLightController": false
-  },
   "kioskCommsDataSettings": {
     "appID": "lightControl",
     "ipAddress": "224.1.1.1",
     "port": 8675,
     "doConnectToInterComputerClient" : true
-  },
-  "showControlSettings": {
-    "ipAddress": "10.1.5.255",
-    "receivePort": 22335,
-    "sendPort": 22334,
-    "doConnectToShowControl": false,
-    "stringToSend": "z3:mode?\r\n"
-  },
-  "ambientModeTiming": {
-    "sweepTime": 400,
-    "pingPongHoldOnTime": 160,
-    "pingPongAdvanceTime": 120
-  },
-  "attract": {
-    "timeout": 60,
-    "doTimeout": false
   },
   "window": {
     "frameRate": 30,

@@ -19,13 +19,8 @@ public class AppConfig : Singleton<AppConfig>
     public class Config
     {
         public bool debugMode;
-        public bool showFullScreen;
         public bool showMouse;
-        public LightControlSettings lightControlSettings;
         public KioskCommsDataSettings kioskCommsDataSettings;
-        public ShowControlSettings showControlSettings;
-        public AttractSettings attract;
-        public AmbientModeTiming ambientModeTiming;
         public Window window;
         public TreeColorPresetsDef treeColorPresets;
     }
@@ -73,40 +68,6 @@ public class AppConfig : Singleton<AppConfig>
         public string globe;
     }
     
-    [System.Serializable]
-    public class AttractSettings
-    {
-        public int timeout = 30; // seconds
-        public bool doTimeout;
-    }
-
-    [System.Serializable]
-    public class AmbientModeTiming
-    {
-        public int sweepTime; // frames
-        public int pingPongHoldOnTime;
-        public int pingPongAdvanceTime;
-    }
-
-
-    /*
-    [System.Serializable]
-    public class NetworkSettings
-    {
-        public string ipAddress;
-        public int port;
-    } */
-    
-    [System.Serializable]
-    public class ShowControlSettings
-    {
-        public string ipAddress;
-        public int receivePort;
-        public int sendPort;
-        public bool doConnectToShowControl;
-        public string stringToSend;
-    }
-
     [System.Serializable]
     public class Window
     {

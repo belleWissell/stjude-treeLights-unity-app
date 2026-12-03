@@ -108,6 +108,14 @@ namespace AAMVC.Unity
         private ApplicationState prevApplicationState;
 
         private int currentTreeColorPresetIndex = -1;
+
+        private static int numberOfFarSensingRegions = 2;
+        private bool[] farSensorState = new bool[numberOfFarSensingRegions];
+        private bool[] prevFarSensorState = new bool[numberOfFarSensingRegions];
+        private bool autoAdvancePreset = false;
+        private int autoAdvancePresetCounter = 0;
+        private int autoAdvanceThemeCounter = 0;
+        
         
         public enum ApplicationState
         {
@@ -127,6 +135,12 @@ namespace AAMVC.Unity
             appConfig = AppConfig.Instance;
             appConfig.OnConfigLoaded.AddListener( OnConfigLoaded);
             logTextCtrl = LogTextCtrl.Instance;
+
+            for (int i = 0; i < numberOfFarSensingRegions; ++i)
+            {
+                farSensorState[i] = false;
+                prevFarSensorState[i] = false;
+            }
         }
         
         void OnConfigLoaded()
@@ -291,7 +305,26 @@ namespace AAMVC.Unity
             if (doProceedToNextPresetOnNextUpdate)
             {
                 doProceedToNextPresetOnNextUpdate = false;
-                adjustTreeColorsToNewCurrentTheme();
+                adjustTreeColorsToNextPresetInCurrentTheme();
+            }
+            
+            if (autoAdvancePreset)
+            {
+                autoAdvancePresetCounter++;
+                if (autoAdvancePresetCounter >= 150)
+                {
+                    autoAdvancePresetCounter = 0;
+                    autoAdvanceThemeCounter += 1;
+                    if (autoAdvanceThemeCounter >= 10) // after adjusting preset 10 times, advance to next theme, this updates theme and preset
+                    {
+                        doProceedToNextThemeOnNextUpdate = true;
+                        autoAdvanceThemeCounter = 0;
+                    }
+                    else // just go to next preset in current theme
+                    {
+                        doProceedToNextPresetOnNextUpdate = true;
+                    }
+                }
             }
             
             if (currentApplicationState != prevApplicationState)
@@ -317,6 +350,19 @@ namespace AAMVC.Unity
                 SceneCamera.transform.position = SceneViewCameraControlVar.getCameraPosition();
                 SceneCamera.transform.LookAt(SceneViewCameraControlVar.getCameraTarget());
             }
+
+            // check for any changes to the far sensing regions
+            bool doAdjustSpotLights = false;
+            for (int i = 0; i < numberOfFarSensingRegions; ++i)
+            {
+                if (prevFarSensorState[i] != farSensorState[i])
+                {
+                    doAdjustSpotLights = true;
+                    prevFarSensorState[i] = farSensorState[i];
+                }
+            }
+            if (doAdjustSpotLights) // only change lighting if soemthing changed
+                lightControl.adjustFarSensingStatus(farSensorState[0], farSensorState[1]);
         }
 
         
@@ -508,7 +554,7 @@ namespace AAMVC.Unity
                     modeFeedbackText.text = "MODE: "+currentApplicationState.ToString();
                     break;
                 case ApplicationState.testPreset: // special case presets in the config file for testing
-                    adjustTreeColorsToNewCurrentTheme();
+                    adjustTreeColorsToNextPresetInCurrentTheme();
                     break;
                 case ApplicationState.allOff:
                     lightControl.turnOffAllLights();
@@ -517,19 +563,19 @@ namespace AAMVC.Unity
                     break;
                 case ApplicationState.newDay:
                     lightControl.startAmbientGlobeSparkle();
-                    adjustTreeColorsToNewCurrentTheme();
+                    adjustTreeColorsToNextPresetInCurrentTheme();
                     break;
                 case ApplicationState.peakDay:
                     lightControl.startAmbientGlobeSparkle();
-                    adjustTreeColorsToNewCurrentTheme();
+                    adjustTreeColorsToNextPresetInCurrentTheme();
                     break;
                 case ApplicationState.lateDay:
                     lightControl.startAmbientGlobeSparkle();
-                    adjustTreeColorsToNewCurrentTheme();
+                    adjustTreeColorsToNextPresetInCurrentTheme();
                     break;
                 case ApplicationState.restPeriod:
                     lightControl.startAmbientGlobeSparkle();
-                    adjustTreeColorsToNewCurrentTheme();
+                    adjustTreeColorsToNextPresetInCurrentTheme();
                     break;
             }
         }
@@ -594,13 +640,24 @@ namespace AAMVC.Unity
         
         // **************************************
 
-
+        public void toggleAutoAdvancePreset()
+        {
+            autoAdvancePresetCounter = 0;
+            autoAdvanceThemeCounter = 0;
+            autoAdvancePreset = !autoAdvancePreset;
+            logText(">>>>");
+            logText("[APPCTRL] AUTO ADVANCE through presets adjusted to: " + autoAdvancePreset.ToString());
+            logText(">>>>");
+        }
+        
         public void adjustCurrentStateWithStringFromNetwork(string whichNewState)
         {
             if (whichNewState != currentApplicationState.ToString())
             {
                 try
                 {
+                    if (autoAdvancePreset) // stop playing auto advancetest mode if it is active
+                        toggleAutoAdvancePreset();
                     currentApplicationState = (ApplicationState)Enum.Parse(typeof(ApplicationState), whichNewState);
                 }
                 catch (Exception e)
@@ -610,9 +667,9 @@ namespace AAMVC.Unity
             }
         }
 
-        public void proceedToNextPresetFromNetwork(string whichNewState)
+        public void proceedToNextPresetFromNetwork(string whichNewState) // outside of the draw loop
         {
-            if (whichNewState != currentApplicationState.ToString()) // make sure theme didn't change
+            if (whichNewState != currentApplicationState.ToString()) // make sure timePeriod didn't change
             {
                 try
                 {
@@ -671,6 +728,27 @@ namespace AAMVC.Unity
                 }
             }*/
         }
+
+        public void adjustFarSensingStatusFromNetworkEvent(int whichRegion, string whichNewState) // this is outside draw loop
+        {
+            bool doActivate = false;
+            if (whichRegion > numberOfFarSensingRegions)
+                return;
+            
+            try
+            {
+                doActivate = Convert.ToBoolean(whichNewState);
+                
+                //if (farSensorState[whichRegion] != doActivate) // something changed
+                    farSensorState[whichRegion] = doActivate;
+                
+                //lightControl.adjustFarSensingStatus(whichRegion, doActivate);
+            }
+            catch (Exception e)
+            {
+                logText("[APPCTRL] trying to update far sensing [" + whichRegion +"] to: [" + whichNewState + "] which is not a valid state.");
+            }
+        }
         
         public void updateAllTreeColorsTo(int whichColorChannel, Color whichColor0, Color whichColor1)
         {
@@ -705,27 +783,25 @@ namespace AAMVC.Unity
 
         private void goToNextPresetWithCurrentThemeFromNetwork() // outside of the draw loop
         {
-            /*
-            currentTreeColorPresetIndex++;
-            if (currentTreeColorPresetIndex >= config.treeColorPresets.treeColorPreset.Length)
-                currentTreeColorPresetIndex = 0;
-
-            while (config.treeColorPresets.treeColorPreset[currentTreeColorPresetIndex].theme != currentApplicationState.ToString()) // march through all themes until next light mode is selected
-            {
-                currentTreeColorPresetIndex += 1;
-                if (currentTreeColorPresetIndex >= config.treeColorPresets.treeColorPreset.Length)
-                    currentTreeColorPresetIndex = 0;
-            }*/
-
             doProceedToNextPresetOnNextUpdate = true;
         }
         
-        private void goToNextPresetWithCurrentTheme() // outside of the draw loop
+        private void goToNextPresetWithinCurrentTheme() // outside of the draw loop
         {
+
+            if (currentApplicationState == ApplicationState.allOff || currentApplicationState == ApplicationState.allOn ||
+                currentApplicationState == ApplicationState.testPreset || currentApplicationState == ApplicationState.loading)
+            {
+                logText("[APPCTRL] YOU NEED TO SELECT A THEME BEFORE ADJUSTING PRESET (press 1, 2, 3, or 4 to select)");
+                currentApplicationState = ApplicationState.newDay;
+                return;
+            }
+            
             currentTreeColorPresetIndex++;
             if (currentTreeColorPresetIndex >= config.treeColorPresets.treeColorPreset.Length)
                 currentTreeColorPresetIndex = 0;
 
+            
             while (config.treeColorPresets.treeColorPreset[currentTreeColorPresetIndex].theme != currentApplicationState.ToString()) // march through all themes until next light mode is selected
             {
                 currentTreeColorPresetIndex += 1;
@@ -734,11 +810,65 @@ namespace AAMVC.Unity
             }
         }
 
+        private void goToPrevPresetWithinCurrentTheme() // outside of the draw loop
+        {
+
+            if (currentApplicationState == ApplicationState.allOff || currentApplicationState == ApplicationState.allOn ||
+                currentApplicationState == ApplicationState.testPreset || currentApplicationState == ApplicationState.loading)
+            {
+                logText("[APPCTRL] YOU NEED TO SELECT A THEME BEFORE ADJUSTING PRESET (press 1, 2, 3, or 4 to select)");
+                currentApplicationState = ApplicationState.newDay;
+                return;
+            }
+            
+            currentTreeColorPresetIndex--;
+            if (currentTreeColorPresetIndex < 0  )
+                currentTreeColorPresetIndex = config.treeColorPresets.treeColorPreset.Length - 1;
+ 
+/*
+ 
+            if (currentApplicationState == ApplicationState.allOff)
+                return;
+            if (currentApplicationState == ApplicationState.allOn)
+                return;
+            if (currentApplicationState == ApplicationState.testPreset)
+                return;
+            if (currentApplicationState == ApplicationState.loading)
+                return;
+*/            
+            while (config.treeColorPresets.treeColorPreset[currentTreeColorPresetIndex].theme != currentApplicationState.ToString()) // march through all themes until next light mode is selected
+            {
+                currentTreeColorPresetIndex -= 1;
+                if (currentTreeColorPresetIndex < 0  )
+                    currentTreeColorPresetIndex = config.treeColorPresets.treeColorPreset.Length - 1;
+            }
+        }
+
 
         private void doProceedToNextTheme() // new theme came in off draw cycle, we are catching up here
         {
-            //currentApplicationState = ApplicationState.ambientAnimation;
-            adjustCurrentStateWithString(config.treeColorPresets.treeColorPreset[currentTreeColorPresetIndex].theme);
+            // special case for states that are not active:
+            if (currentApplicationState == ApplicationState.allOff || currentApplicationState == ApplicationState.allOn ||
+                currentApplicationState == ApplicationState.testPreset || currentApplicationState == ApplicationState.loading)
+            {
+                currentApplicationState = ApplicationState.newDay;
+                return;
+            }
+            
+            ApplicationState newTheme = ApplicationState.restPeriod;
+
+            // auto advance to next theme:
+            if (currentApplicationState == ApplicationState.newDay)
+                newTheme = ApplicationState.peakDay;
+            else if (currentApplicationState == ApplicationState.peakDay)
+                newTheme = ApplicationState.lateDay;
+            else if (currentApplicationState == ApplicationState.lateDay)
+                newTheme = ApplicationState.restPeriod;
+            else if (currentApplicationState == ApplicationState.restPeriod)
+                newTheme = ApplicationState.newDay;
+            
+            currentApplicationState = newTheme;
+            //adjustCurrentStateWithString(config.treeColorPresets.treeColorPreset[currentTreeColorPresetIndex].theme);
             
             //currentLightTheme = config.treeColorPresets.treeColorPreset[currentTreeColorPresetIndex].theme;
             //treeColorEffectCtrl.changeColorSchemeTo(currentTreeColorPresetIndex);
@@ -747,13 +877,25 @@ namespace AAMVC.Unity
             //modeFeedbackText.text += "\nNAME: "+ config.treeColorPresets.treeColorPreset[currentTreeColorPresetIndex].name;
         }
 
+        /*
         private void doProceedToNextPreset()
         {
             adjustTreeColorsToNewCurrentTheme();
-        }
+        }*/
 
         public void adjustCurrentLightPresetFromKeyboard(bool doGoForward)
         {
+            if (doGoForward)
+                goToNextPresetWithinCurrentTheme();
+            else
+                goToPrevPresetWithinCurrentTheme();
+            
+            treeColorEffectCtrl.changeColorSchemeTo(currentTreeColorPresetIndex);
+            
+            modeFeedbackText.text = "PRESET: # "+ currentTreeColorPresetIndex +"\nTHEME: " + currentApplicationState.ToString();
+            modeFeedbackText.text += "\nNAME: "+ config.treeColorPresets.treeColorPreset[currentTreeColorPresetIndex].name;
+
+            /*
             if (doGoForward)
                 currentTreeColorPresetIndex++;
             else
@@ -772,12 +914,13 @@ namespace AAMVC.Unity
 
             //modeFeedbackText.text = "PRESET: # "+ currentTreeColorPresetIndex +"\nTHEME: " + currentLightTheme;
             //modeFeedbackText.text += "\nNAME: "+ config.treeColorPresets.treeColorPreset[currentTreeColorPresetIndex].name;
+            */
         }
         
-        private void adjustTreeColorsToNewCurrentTheme()
+        private void adjustTreeColorsToNextPresetInCurrentTheme()
         {
             //if (currentTreeColorPresetIndex < 0) // special case on app launch (index = -1)
-                goToNextPresetWithCurrentTheme();
+            goToNextPresetWithinCurrentTheme();
             
             treeColorEffectCtrl.changeColorSchemeTo(currentTreeColorPresetIndex);
             

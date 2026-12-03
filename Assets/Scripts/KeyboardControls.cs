@@ -86,7 +86,8 @@ namespace AAMVC.Input
                 case Key.A:
                     //appControl.changeStateFromKeyboardTo("ambient");
                     //appControl.toggleManualVsAutoDataFromKeyboard();
-                    appControl.toggleSacnStreamFromKeyboard();
+                    //appControl.toggleSacnStreamFromKeyboard();
+                    appControl.toggleAutoAdvancePreset();
                     break;
                 case Key.Z:
                     appControl.toggleArtnetConnection();
@@ -109,6 +110,21 @@ namespace AAMVC.Input
                 case Key.Digit1:
                 {
                     appControl.changeStateFromKeyboardTo(ApplicationControl.ApplicationState.newDay);
+                    break;
+                } 
+                case Key.Digit2:
+                {
+                    appControl.changeStateFromKeyboardTo(ApplicationControl.ApplicationState.peakDay);
+                    break;
+                } 
+                case Key.Digit3:
+                {
+                    appControl.changeStateFromKeyboardTo(ApplicationControl.ApplicationState.lateDay);
+                    break;
+                } 
+                case Key.Digit4:
+                {
+                    appControl.changeStateFromKeyboardTo(ApplicationControl.ApplicationState.restPeriod);
                     break;
                 } 
                 case Key.W:

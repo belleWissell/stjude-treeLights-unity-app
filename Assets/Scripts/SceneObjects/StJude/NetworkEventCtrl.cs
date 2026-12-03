@@ -206,6 +206,14 @@ public class NetworkEventCtrl : MonoBehaviour
                 if (e.source == "orchestrator")
                     appControl.proceedToNextPresetFromNetwork(e.args);
                 break;
+            case "farSensorLeftChange":
+                if (e.source == "orchestrator")
+                    appControl.adjustFarSensingStatusFromNetworkEvent(0,e.args);
+                break;
+            case "farSensorRighttChange":
+                if (e.source == "orchestrator")
+                    appControl.adjustFarSensingStatusFromNetworkEvent(1,e.args);
+                break;
         }
 
     }
