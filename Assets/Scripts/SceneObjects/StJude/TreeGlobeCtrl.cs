@@ -52,7 +52,7 @@ public class TreeGlobeCtrl : MonoBehaviour
     
     
     // Spot Lights
-    private float spotLightIntensityAmbient = 0.75f;
+    private float spotLightIntensityAmbient = 0.5f;
     private float spotLightIntensityActive = 1.0f;
     
     private void Awake()
@@ -245,12 +245,12 @@ public class TreeGlobeCtrl : MonoBehaviour
         Vector3 spotLightBrightness = new Vector3(spotLightIntensityAmbient, spotLightIntensityAmbient, 0f);
         if (whichStatusLeft)
         {
-            spotLightBrightness.x = spotLightIntensityActive;
+            spotLightBrightness.y = spotLightIntensityActive;
         }
 
         if (whichStatusRight)
         {
-            spotLightBrightness.y = spotLightIntensityActive;
+            spotLightBrightness.x = spotLightIntensityActive;
         }
         
         lightCtrl[actualNumberOfGlobeLights-1].animatColorValueTo(spotLightBrightness, 90);

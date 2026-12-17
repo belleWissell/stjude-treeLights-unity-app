@@ -48,7 +48,7 @@ public class Z_LightCtrl : MonoBehaviour
     public float[] regionPosition = new float[maxNumberOfRegions];
     private int reactiveLightActivationTimingOn = 25;
     private int reactiveLightActivationTimingOff = 50;
-    private int typicalAnimationTime = 40; // this used to 80
+    //private int typicalAnimationTime = 40; // this used to 80
     
     // **************** Ambient mode
     private int waitAndResumeAmbientTimer = 0;
@@ -70,8 +70,8 @@ public class Z_LightCtrl : MonoBehaviour
     {
         appControl = AAMVC.Unity.ApplicationControl.Instance;
         appConfig = AppConfig.Instance;
-        if (globalFPS == 60)
-            typicalAnimationTime = 80;
+        //if (globalFPS == 60)
+        //    typicalAnimationTime = 80;
 
         logTextCtrl = LogTextCtrl.Instance;
     }

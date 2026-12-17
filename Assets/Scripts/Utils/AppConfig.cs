@@ -22,6 +22,7 @@ public class AppConfig : Singleton<AppConfig>
         public bool showMouse;
         public KioskCommsDataSettings kioskCommsDataSettings;
         public Window window;
+        public TreeColorAnimationsDef treeColorAnimations;
         public TreeColorPresetsDef treeColorPresets;
     }
     
@@ -45,10 +46,18 @@ public class AppConfig : Singleton<AppConfig>
     }
     
     [System.Serializable]
+    public class TreeColorAnimationsDef
+    {
+        public float treeColorTransitionTime_seconds;
+        public float treeColorTransitionDelay_seconds;
+    }
+    
+    [System.Serializable]
     public class TreeColorPresetsDef
     {
         public TreeColorPresetDef[] treeColorPreset;
     }
+    
     [System.Serializable]
     public class TreeColorPresetDef
     {

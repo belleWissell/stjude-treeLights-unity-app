@@ -640,6 +640,24 @@ namespace AAMVC.Unity
         
         // **************************************
 
+        public int getAnimationTimeInFrames()
+        {
+            int valueToReturn = 75;
+
+            valueToReturn = (int)Math.Round(30f * config.treeColorAnimations.treeColorTransitionTime_seconds);
+            
+            return valueToReturn;
+        }
+        
+        public int getAnimationDelayFrames()
+        {
+            int valueToReturn = 75;
+            
+            valueToReturn = (int)Math.Round(30f * config.treeColorAnimations.treeColorTransitionDelay_seconds);
+
+            return valueToReturn;
+        }
+        
         public void toggleAutoAdvancePreset()
         {
             autoAdvancePresetCounter = 0;
@@ -727,6 +745,29 @@ namespace AAMVC.Unity
                         break;
                 }
             }*/
+        }
+
+        public void changeOfFarActivationFromComms(string whichCode)
+        {
+            switch (whichCode)
+            {
+                case "10":
+                    farSensorState[0] = true;
+                    farSensorState[1] = false;
+                    break;
+                case "01":
+                    farSensorState[0] = false;
+                    farSensorState[1] = true;
+                    break;
+                case "11":
+                    farSensorState[0] = true;
+                    farSensorState[1] = true;
+                    break;
+                default:
+                    farSensorState[0] = false;
+                    farSensorState[1] = false;
+                    break;  
+            }
         }
 
         public void adjustFarSensingStatusFromNetworkEvent(int whichRegion, string whichNewState) // this is outside draw loop

@@ -214,6 +214,11 @@ public class NetworkEventCtrl : MonoBehaviour
                 if (e.source == "orchestrator")
                     appControl.adjustFarSensingStatusFromNetworkEvent(1,e.args);
                 break;
+            case "farActivation":
+                appControl.changeOfFarActivationFromComms(e.args);
+                // sends 00, 01, 10 or 11
+                break;
+
         }
 
     }

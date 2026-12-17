@@ -13,8 +13,8 @@ public class TreePartOrg : MonoBehaviour
     public int treePartUniverse;
     public int treePartDMXStartChannel;
     
-    private int globalFPS = 30; // must match Application.targetFrameRate = 30;
-    private int typicalAnimationTime = 40; // this used to 80
+    //private int globalFPS = 30; // must match Application.targetFrameRate = 30;
+    //private int typicalAnimationTime = 40; // this used to 80
     private int numberOfDMXChannelsPerLight = 3;
     
     public static int maxNumberOfLightsPerPart = 16;
@@ -26,8 +26,9 @@ public class TreePartOrg : MonoBehaviour
     {
         appControl = AAMVC.Unity.ApplicationControl.Instance;
         appConfig = AppConfig.Instance;
-        if (globalFPS == 60)
-            typicalAnimationTime = 80;
+        
+        //if (globalFPS == 60)
+        //    typicalAnimationTime = 80;
     }
     
     // Start is called before the first frame update
@@ -44,7 +45,11 @@ public class TreePartOrg : MonoBehaviour
 
     public void adjustColorsToAndEvenlyGradient(Color whichColor0, Color whichColor1) // will distribute range of colors between these two values
     {
-        
+        int animationTime = 75;
+        int animationDelay = 5;
+        animationTime = appControl.getAnimationTimeInFrames();
+        animationDelay = appControl.getAnimationDelayFrames();
+
         Vector3 startColor = new Vector3(whichColor0.r, whichColor0.g, whichColor0.b);
         Vector3 endColor = new Vector3(whichColor1.r, whichColor1.g, whichColor1.b);
         float deltaR = endColor.x - startColor.x;
@@ -60,12 +65,17 @@ public class TreePartOrg : MonoBehaviour
             newColor.z = startColor.z + deltaB * i/(float)actualNumberOfLights;
             
             lightCtrl[i].animateHighlightValueTo(0, 15);
-            lightCtrl[i].animatColorValueTo(newColor, 75);
+            lightCtrl[i].animatColorValueTo(newColor, animationTime, animationDelay);
         }
     }
 
     public void adjustColorsToAndDistributeColorBetweenPoints(Color whichColor0, Color whichColor1, Vector3 whichStartPoint, Vector3 whichEndPoint)
     {
+        int animationTime = 75;
+        int animationDelay = 5;
+        animationTime = appControl.getAnimationTimeInFrames();
+        animationDelay = appControl.getAnimationDelayFrames();
+        
         Vector3 startColor = new Vector3(whichColor0.r, whichColor0.g, whichColor0.b);
         Vector3 endColor = new Vector3(whichColor1.r, whichColor1.g, whichColor1.b);
         float deltaR = endColor.x - startColor.x;
@@ -82,7 +92,7 @@ public class TreePartOrg : MonoBehaviour
             newColor.z = startColor.z + deltaB * percentage;
             
             lightCtrl[i].animateHighlightValueTo(0, 15);
-            lightCtrl[i].animatColorValueTo(newColor, 75);
+            lightCtrl[i].animatColorValueTo(newColor, animationTime, animationDelay);
         }
     }
     
