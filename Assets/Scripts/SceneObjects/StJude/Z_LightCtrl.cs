@@ -224,6 +224,11 @@ public class Z_LightCtrl : MonoBehaviour
         treeGlobeCtrl.startAmbientSparkles();
     }
 
+    public void startAmbientGlobeSparkleSlow()
+    {
+        treeGlobeCtrl.startAmbientSparklesSlow();
+    }
+
     public void stopAmbientGlobeSparkle()
     {
         treeGlobeCtrl.stopAmbientSparkles();
@@ -236,6 +241,11 @@ public class Z_LightCtrl : MonoBehaviour
     public void turnOffAllLights()
     {
         fadeOutAllLights();
+    }
+
+    public void turnOffSpotLights()
+    {
+        treeGlobeCtrl.turnOffSpotLights();
     }
     
     

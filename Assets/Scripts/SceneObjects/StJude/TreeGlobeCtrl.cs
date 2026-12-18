@@ -36,6 +36,7 @@ public class TreeGlobeCtrl : MonoBehaviour
     [Header("Ambient Sparkle Settings:")] 
     private bool ambientSparkleAnimationIsActive = false;
     private int ambientSparkleCounter = 0;
+    private bool doRunAmbientSparkleFast = true;
     
     [Header("Animation variables:")]
 
@@ -97,8 +98,10 @@ public class TreeGlobeCtrl : MonoBehaviour
         {
             if (i == actualNumberOfGlobeLights - 1) // these are the spot lights - default is ambient
             {
-                lightCtrl[i].animatColorValueTo(new Vector3(spotLightIntensityAmbient, spotLightIntensityAmbient, 0.0f), 10);
-                lightCtrl[i].adjustGlobeDefaultColorTo(new Vector3(spotLightIntensityAmbient, spotLightIntensityAmbient, 0.0f)); // in case some are still sparkling
+                //lightCtrl[i].animatColorValueTo(new Vector3(spotLightIntensityAmbient, spotLightIntensityAmbient, 0.0f), 10);
+                //lightCtrl[i].adjustGlobeDefaultColorTo(new Vector3(spotLightIntensityAmbient, spotLightIntensityAmbient, 0.0f)); // in case some are still sparkling
+                lightCtrl[i].animatColorValueTo(lightOff, 10);
+                lightCtrl[i].adjustGlobeDefaultColorTo(lightOff); // in case some are still sparkling
             }
             else if ((i == actualNumberOfGlobeLights - 2) || (i == actualNumberOfGlobeLights - 3)|| (i == actualNumberOfGlobeLights - 4)) // these are the relays - must always be ON
             {
@@ -112,6 +115,18 @@ public class TreeGlobeCtrl : MonoBehaviour
             }
 
         }
+    }
+
+    public void turnOffSpotLights()
+    {
+        Vector3 lightOff = new Vector3(0, 0, 0);
+        Vector3 lightOn = new Vector3(1, 1, 1);
+
+        int whichLight = actualNumberOfGlobeLights - 1;
+        
+        lightCtrl[whichLight].animatColorValueTo(lightOff, 10);
+        lightCtrl[whichLight].adjustGlobeDefaultColorTo(lightOff); // in case some are still sparkling
+
     }
 
     public void fadeInAllLights()
@@ -145,6 +160,23 @@ public class TreeGlobeCtrl : MonoBehaviour
     {
         ambientSparkleCounter = 0;
         ambientSparkleAnimationIsActive = true;
+        doRunAmbientSparkleFast = true;
+        ambientSparkleFrequency = 8; // default
+        numberOfAmbientSparklesPerPass = 3; // default
+        sparkleRampUp = 8; // default
+        sparkleHold = 20; // default
+    }
+
+    public void startAmbientSparklesSlow()
+    {
+        ambientSparkleCounter = 0;
+        ambientSparkleAnimationIsActive = true;
+        doRunAmbientSparkleFast = false;
+        // slower settings:
+        ambientSparkleFrequency = 16; // default
+        numberOfAmbientSparklesPerPass = 2; // default
+        sparkleRampUp = 12; // default
+        sparkleHold = 40; // default
     }
 
     public void stopAmbientSparkles()

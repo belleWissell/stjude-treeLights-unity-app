@@ -272,6 +272,16 @@ namespace AAMVC.Unity
 
             networkEventCtrl.requestCurrentModeFromOrchestrator();
 
+
+            int numberOfAvailablePresets = config.treeColorPresets.treeColorPreset.Length;
+
+            for ( i = 0; i < numberOfAvailablePresets; ++i)
+            {
+                logTextCtrl.logText("[APPCTRL] preset "+i+" theme ="+config.treeColorPresets.treeColorPreset[i].theme, true);
+               
+            }
+            
+            logTextCtrl.logText("[APPCTRL] reporting available presets ="+numberOfAvailablePresets, true);
         }
 
 
@@ -361,8 +371,12 @@ namespace AAMVC.Unity
                     prevFarSensorState[i] = farSensorState[i];
                 }
             }
-            if (doAdjustSpotLights) // only change lighting if soemthing changed
-                lightControl.adjustFarSensingStatus(farSensorState[0], farSensorState[1]);
+
+            if (currentApplicationState != ApplicationState.restPeriod || currentApplicationState != ApplicationState.allOff || currentApplicationState != ApplicationState.restPeriod)
+            {
+                if (doAdjustSpotLights) // only change lighting if something changed
+                    lightControl.adjustFarSensingStatus(farSensorState[0], farSensorState[1]);
+            }
         }
 
         
@@ -563,18 +577,22 @@ namespace AAMVC.Unity
                     break;
                 case ApplicationState.newDay:
                     lightControl.startAmbientGlobeSparkle();
+                    lightControl.adjustFarSensingStatus(farSensorState[0], farSensorState[1]);
                     adjustTreeColorsToNextPresetInCurrentTheme();
                     break;
                 case ApplicationState.peakDay:
                     lightControl.startAmbientGlobeSparkle();
+                    lightControl.adjustFarSensingStatus(farSensorState[0], farSensorState[1]);
                     adjustTreeColorsToNextPresetInCurrentTheme();
                     break;
                 case ApplicationState.lateDay:
                     lightControl.startAmbientGlobeSparkle();
+                    lightControl.adjustFarSensingStatus(farSensorState[0], farSensorState[1]);
                     adjustTreeColorsToNextPresetInCurrentTheme();
                     break;
                 case ApplicationState.restPeriod:
-                    lightControl.startAmbientGlobeSparkle();
+                    lightControl.startAmbientGlobeSparkleSlow();
+                    lightControl.turnOffSpotLights();
                     adjustTreeColorsToNextPresetInCurrentTheme();
                     break;
             }
